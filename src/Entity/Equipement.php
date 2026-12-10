@@ -4,32 +4,52 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Exception\EquipementIndisponibleException;
+use InvalidArgumentException;
+use LogicException;
 
-// abstract : on ne crée jamais un « Equipement » tout court,
-// seulement un Ordinateur, un Videoprojecteur ou un Micro (ses enfants)
 abstract class Equipement implements Empruntable
 {
-    private bool $disponible = true;     // un équipement neuf est disponible
+    private ?int $id = null;             // NOUVEAU : le numéro en base, null tant que l'objet n'y est pas
+    private bool $disponible = true;
 
     public function __construct(
-        protected readonly string $reference,   // readonly : fixée à la création, jamais modifiée
-        protected string $libelle,              // protected : visible aussi dans les classes enfants
+        protected readonly string $reference,
+        protected string $libelle,
     ) {}
 
-    // Chaque enfant DOIT dire combien de jours on peut l'emprunter
     abstract public function dureeMaxJours(): int;
+    abstract public function type(): string;             // NOUVEAU : la valeur de la colonne type
+    abstract public function caracteristiques(): array;  // NOUVEAU : les colonnes propres à l'enfant
+
+    public function getId(): ?int { return $this->id; }  // NOUVEAU
+
+    // NOUVEAU : le repository donne son numéro à l'objet, une seule fois
+    public function attribuerId(int $id): void
+    {
+        if ($this->id !== null) {
+            throw new LogicException("{$this->reference} a déjà l'identifiant {$this->id}");
+        }
+        $this->id = $id;
+    }
+
+    // NOUVEAU : changer le libellé, mais jamais pour une chaîne vide (servira en séance 7)
+    public function renommer(string $libelle): void
+    {
+        if (trim($libelle) === '') {
+            throw new InvalidArgumentException('Le libellé ne peut pas être vide');
+        }
+        $this->libelle = $libelle;
+    }
 
     public function getReference(): string { return $this->reference; }
     public function getLibelle(): string { return $this->libelle; }
     public function estDisponible(): bool { return $this->disponible; }
 
-    // Les enfants complètent cette description avec parent::decrire()
     public function decrire(): string
     {
         return "{$this->libelle} ({$this->reference})";
     }
 
-    // La règle métier est DANS l'objet : on ne sort pas un équipement déjà sorti
     public function sortir(): void
     {
         if (!$this->disponible) {

@@ -12,6 +12,8 @@ class Ordinateur extends Equipement
     }
 
     public function dureeMaxJours(): int { return 14; }
+    public function type(): string { return 'ordinateur'; }
+    public function caracteristiques(): array { return ['os' => $this->os]; }
 
     // On reprend la description du parent et on ajoute le système
     public function decrire(): string { return parent::decrire() . " · {$this->os}"; }

@@ -11,6 +11,8 @@ class Micro extends Equipement
     }
 
     public function dureeMaxJours(): int { return 3; }
+    public function type(): string { return 'micro'; }
+    public function caracteristiques(): array { return ['sans_fil' => (int) $this->sansFil]; }
     public function estSansFil(): bool { return $this->sansFil; }
 
     public function decrire(): string
